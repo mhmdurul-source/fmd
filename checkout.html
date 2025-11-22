@@ -153,18 +153,15 @@
         finalTotal.textContent = total.toFixed(2) + " TL";
     }
 
-    // Form Gönderimi (Simülasyon)
-    checkoutForm.addEventListener('submit', function(e) {
-        e.preventDefault(); // Sayfanın yenilenmesini engelle
-        
-        alert("Bilgileriniz Alındı. Gerçek bir sistemde şimdi Ödeme (Kredi Kartı) sayfasına yönlendirilecektiniz!");
-        
-        // Simülasyon bittiği için sepeti temizle
-        localStorage.removeItem('currentCart');
-        window.location.href = 'index.html'; // Ana sayfaya geri dön
-    });
 
-    // Sayfa Yüklendiğinde Özeti Çalıştır
+checkoutForm.addEventListener('submit', function(e) {
+    e.preventDefault(); 
+    
+
+    window.location.href = 'payment.html'; 
+});
+
+
     loadCartSummary();
 </script>
 
