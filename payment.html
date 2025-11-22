@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ödeme Yap - Elegance</title>
+    <style>
+        /* CSS stilleri checkout.html'e benzer tutuldu */
+        :root {
+            --primary: #d63384; 
+            --gold: #c5a059;
+            --dark: #222;
+            --light: #f8f9fa;
+            --white: #fff;
+        }
+
+        body { 
+            font-family: 'Segoe UI', sans-serif; 
+            background-color: var(--light); 
+            color: var(--dark);
+            padding: 40px;
+        }
+
+        .payment-container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: var(--white);
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            display: flex;
+            gap: 30px;
+        }
+
+        /* Sol Bölüm: Form Alanı */
+        .form-section { flex: 2; }
+        h1 { color: var(--primary); border-bottom: 2px solid #eee; padding-bottom: 10px; margin-bottom: 20px; }
+        
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: 600; font-size: 14px; }
+        input[type="text"], input[type="email"], input[type="tel"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            box-sizing: border-box;
+        }
+        .card-row { display: flex; gap: 10px; }
+        .card-row input { flex: 1; }
+        
+        /* Sağ Bölüm: Ödeme Özeti */
+        .summary-section { 
+            flex: 1; 
+            background: #fdf3f8;
+            padding: 20px;
+            border-radius: 8px;
+            height: fit-content;
+        }
+        .summary-section h2 { color: var(--dark); margin-top: 0; font-size: 20px; }
+        .summary-item { display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 15px; }
+        .summary-total { font-weight: bold; font-size: 18px; border-top: 1px dashed #ccc; padding-top: 10px; margin-top: 10px; }
+
+        .btn-pay {
+            width: 100%;
+            background-color: var(--gold); /* Ödeme butonu altın rengi */
+            color: white;
+            padding: 15px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            margin-top: 20px;
+            cursor: pointer;
+        }
+        .btn-pay:hover { background-color: #bfa573; }
+    </style>
+</head>
+<body>
+
+<div class="payment-container">
+    
+    <div class="form-section">
+        <h1>Ödeme Bilgileri</h1>
+        <form id="paymentForm">
+            
+            <div class="form-group">
+                <label for="cardNumber">Kart Numarası</label>
+                <input type="text" id="cardNumber" placeholder="XXXX XXXX XXXX XXXX" maxlength="19" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="cardName">Kart Üzerindeki İsim</label>
+                <input type="text" id="cardName" required>
+            </div>
+
+            <div class="card-row">
+                <div class="form-group">
+                    <label for="expiry">Son Kullanma Tarihi</label>
+                    <input type="text" id="expiry" placeholder="AA/YY" maxlength="5" required>
+                </div>
+                <div class="form-group">
+                    <label for="cvv">CVV</label>
+                    <input type="text" id="cvv" placeholder="XXX" maxlength="3" required>
+                </div>
+            </div>
+            
+            <button type="submit" class="btn-pay">ÖDEMEYİ TAMAMLA</button>
+            
+        </form>
+    </div>
+
+    <div class="summary-section">
+        <h2>Sipariş Özeti</h2>
+        <div id="summaryItems">
+            </div>
+        <div class="summary-total">
+            <span>Genel Toplam</span>
+            <span id="finalTotal">0.00 TL</span>
+        </div>
+    </div>
+</div>
+
+<script>
+    const summaryItems = document.getElementById('summaryItems');
+    const finalTotal = document.getElementById('finalTotal');
+    const paymentForm = document.getElementById('paymentForm');
+    
+    // LocalStorage'dan Sepeti Yükle
+    function loadCartSummary() {
+        const cartString = localStorage.getItem('currentCart');
+        if (!cartString) {
+            summaryItems.innerHTML = '<p style="color:red;">Sepetiniz boş görünüyor. Lütfen <a href="index.html">ana sayfaya</a> dönün.</p>';
+            finalTotal.textContent = '0.00 TL';
+            return;
+        }
+
+        const cart = JSON.parse(cartString);
+        let total = 0;
+        let html = '';
+
+        cart.forEach(item => {
+            total += item.price;
+            html += `
+                <div class="summary-item">
+                    <span>${item.name} (x1)</span>
+                    <span>${item.price.toFixed(2)} TL</span>
+                </div>
+            `;
+        });
+
+        summaryItems.innerHTML = html;
+        finalTotal.textContent = total.toFixed(2) + " TL";
+    }
+
+    // Form Gönderimi (Siparişi Tamamlama)
+    paymentForm.addEventListener('submit', function(e) {
+        e.preventDefault(); 
+
+        const totalAmount = finalTotal.textContent;
+        
+        alert(`🎉 TEBRİKLER! Ödeme başarılı. Siparişiniz (${totalAmount}) alındı.`);
+        
+        // Sepeti temizle ve ana sayfaya yönlendir
+        localStorage.removeItem('currentCart');
+        window.location.href = 'index.html'; 
+    });
+
+    // Sayfa Yüklendiğinde Özeti Çalıştır
+    loadCartSummary();
+</script>
+
+</body>
+</html>
